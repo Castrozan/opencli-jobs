@@ -86,7 +86,7 @@ def main():
     report = {
         "observed_at": datetime.now(timezone.utc).isoformat(),
         "platform": sys.platform,
-        "opencli_version": "2.0.0",
+        "opencli_version": "2.2.0",
         "checks": checks,
         "passed": sum(checks.values()),
         "total": len(checks),

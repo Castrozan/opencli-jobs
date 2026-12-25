@@ -61,6 +61,7 @@ options = SimpleNamespace(
     profile="startup",
     headed=False,
     timeout=30,
+    wait=0,
     command=[
         sys.executable,
         __file__,

@@ -30,12 +30,19 @@ def arguments():
     parser.add_argument("--profile", default="default")
     parser.add_argument("--headed", action="store_true")
     parser.add_argument("--timeout", type=int, default=900, metavar="SECONDS")
+    parser.add_argument(
+        "--wait",
+        type=int,
+        default=120,
+        metavar="SECONDS",
+        help="how long to queue while another job owns the Bridge",
+    )
     parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("command", nargs=argparse.REMAINDER)
     options = parser.parse_args()
     if options.command[:1] == ["--"]:
         options.command = options.command[1:]
-    if not options.command or options.timeout < 1:
+    if not options.command or options.timeout < 1 or options.wait < 0:
         parser.error("Supply a command after -- and a positive timeout")
     return options
 
@@ -51,7 +58,7 @@ def service_command(options):
         "--service-type=exec",
         f"--unit=opencli-job-{uuid.uuid4().hex}",
         f"--working-directory={os.getcwd()}",
-        f"--property=RuntimeMaxSec={options.timeout + 45}",
+        f"--property=RuntimeMaxSec={options.timeout + options.wait + 45}",
         "--property=TimeoutStopSec=10",
         "--property=KillMode=control-group",
     ]
@@ -105,7 +112,7 @@ def wait_for_service(command, environment, listener):
 def execute(options):
     if options.worker:
         watch_owner()
-    with browser_job(options.profile, options.headed) as environment:
+    with browser_job(options.profile, options.headed, options.wait) as environment:
         with owned_process(options.command, environment) as process:
             return process.wait(timeout=options.timeout)
 

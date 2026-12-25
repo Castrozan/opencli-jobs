@@ -5,8 +5,8 @@ mkdir -p "$out/lib/opencli"
 cp -R node_modules "$out/lib/opencli/"
 packageRoot="$out/lib/opencli/node_modules/@jackwener/opencli"
 substituteInPlace "$packageRoot/dist/src/daemon.js" \
-	--replace-fail "return !origin || origin.startsWith('chrome-extension://');" \
-	"return origin?.startsWith('chrome-extension://') === true && Boolean(process.env.OPENCLI_BRIDGE_TOKEN) && new URL(req.url, 'http://127.0.0.1').searchParams.get('token') === process.env.OPENCLI_BRIDGE_TOKEN;" \
+	--replace-fail "verifyClient: ({ req }) => {" \
+	"verifyClient: ({ req }) => { if (!process.env.OPENCLI_BRIDGE_TOKEN || new URL(req.url, 'http://127.0.0.1').searchParams.get('token') !== process.env.OPENCLI_BRIDGE_TOKEN) return false;" \
 	--replace-fail 'daemonVersion: PKG_VERSION,' \
 	'daemonVersion: PKG_VERSION, managedJobId: process.env.OPENCLI_JOB_IDENTIFIER,' \
 	--replace-fail "if (!req.headers['x-opencli']) {" \

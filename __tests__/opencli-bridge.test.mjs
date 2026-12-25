@@ -56,7 +56,7 @@ function connectionResult(query, origin) {
 }
 
 test("only the token-bearing extension can join the job Bridge", async () => {
-  const origin = "chrome-extension://owned-test-extension";
+  const origin = `chrome-extension://${"a".repeat(32)}`;
   assert.equal(await connectionResult("", origin), 401);
   assert.equal(await connectionResult("?token=wrong", origin), 401);
   assert.equal(await connectionResult(`?token=${token}`), 401);

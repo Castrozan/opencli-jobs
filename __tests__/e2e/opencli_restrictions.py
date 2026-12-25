@@ -65,6 +65,8 @@ def verify_restrictions(runner, root, profile, environment):
                         runner,
                         "--profile",
                         "competing",
+                        "--wait",
+                        "0",
                         "--",
                         sys.executable,
                         "-c",

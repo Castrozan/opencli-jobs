@@ -1,7 +1,7 @@
 { pkgs, nodejs }:
 pkgs.buildNpmPackage {
   pname = "opencli";
-  version = "2.0.0";
+  version = "2.2.0";
   inherit nodejs;
   src = pkgs.lib.fileset.toSource {
     root = ./opencli;
@@ -10,7 +10,7 @@ pkgs.buildNpmPackage {
       ./opencli/package-lock.json
     ];
   };
-  npmDepsHash = "sha256-AjT70/IFkRzgpvPbhbuTOGLRFKzEmJIdDdn3HXOSimI=";
+  npmDepsHash = "sha256-zT3XxXIvNZk0L+vzBEBJLrGorKO5paag1blua+sfZds=";
   npmFlags = [ "--ignore-scripts" ];
   dontNpmBuild = true;
   dontNpmInstall = true;

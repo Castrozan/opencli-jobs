@@ -2,6 +2,7 @@ import importlib
 import json
 import stat
 import sys
+import threading
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
@@ -98,6 +99,20 @@ def test_competing_job_cannot_interrupt_current_owner(
                 pytest.fail("A competing job must not acquire the Bridge")
         assert stopped_processes.call_count == 0
         assert started_processes.call_count == 2
+
+
+def test_queued_job_starts_once_the_current_owner_releases(
+    resources, started_processes
+):
+    owner = resources.browser_job("first")
+    owner.__enter__()
+    started_processes.side_effect = None
+    started_processes.return_value = SimpleNamespace(pid=3)
+    release = threading.Timer(0.5, owner.__exit__, (None, None, None))
+    release.start()
+    with resources.browser_job("second", wait_seconds=10) as environment:
+        assert environment["OPENCLI_JOB_SCOPE"].endswith("second")
+    release.join()
 
 
 def test_occupied_port_is_not_adopted_or_stopped(

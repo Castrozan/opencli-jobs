@@ -5,6 +5,7 @@ import re
 import secrets
 import shutil
 import socket
+import time
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -77,8 +78,23 @@ def browser_arguments(profile, extension, headed):
     return [*arguments, "about:blank"]
 
 
+def acquire_bridge(lock, wait_seconds):
+    deadline = time.monotonic() + wait_seconds
+    while True:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return
+        except BlockingIOError as error:
+            if time.monotonic() >= deadline:
+                raise RuntimeError(
+                    f"Another OpenCLI job still owns the Bridge after {wait_seconds}s;"
+                    " retry after it finishes"
+                ) from error
+            time.sleep(0.25)
+
+
 @contextmanager
-def browser_job(name, headed=False):
+def browser_job(name, headed=False, wait_seconds=0):
     profile = profile_directory(name)
     profile.mkdir(parents=True, exist_ok=True, mode=0o700)
     profile.chmod(0o700)
@@ -88,12 +104,7 @@ def browser_job(name, headed=False):
     state.mkdir(parents=True, exist_ok=True, mode=0o700)
     state.chmod(0o700)
     with open(state / "job.lock", "a", opener=private_opener) as lock:
-        try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError as error:
-            raise RuntimeError(
-                "Another OpenCLI job owns the Bridge; retry after it finishes"
-            ) from error
+        acquire_bridge(lock, wait_seconds)
         require_unused_port()
         token = secrets.token_urlsafe(32)
         extension = prepare_extension(profile, token)

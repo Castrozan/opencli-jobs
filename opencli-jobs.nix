@@ -14,19 +14,23 @@ let
       ''
     else
       browser;
-  scripts = pkgs.lib.fileset.toSource {
-    root = ./scripts/opencli;
-    fileset = pkgs.lib.fileset.unions [
-      ./scripts/opencli/opencli_job.py
-      ./scripts/opencli/opencli_browser.py
-      ./scripts/opencli/opencli_exec.py
-      ./scripts/opencli/opencli_resources.py
-      ./scripts/opencli/opencli_processes.py
-      ./scripts/opencli/opencli_command.py
-      ./scripts/opencli/opencli_owner.py
-      ./scripts/opencli/opencli_supervisor.py
-    ];
-  };
+  scripts =
+    if pkgs ? liveCheckoutPath then
+      pkgs.liveCheckoutPath ./scripts/opencli
+    else
+      pkgs.lib.fileset.toSource {
+        root = ./scripts/opencli;
+        fileset = pkgs.lib.fileset.unions [
+          ./scripts/opencli/opencli_job.py
+          ./scripts/opencli/opencli_browser.py
+          ./scripts/opencli/opencli_exec.py
+          ./scripts/opencli/opencli_resources.py
+          ./scripts/opencli/opencli_processes.py
+          ./scripts/opencli/opencli_command.py
+          ./scripts/opencli/opencli_owner.py
+          ./scripts/opencli/opencli_supervisor.py
+        ];
+      };
   runner = pkgs.writeShellScriptBin "opencli-run" ''
     export OPENCLI_CLI=${runtime}/bin/opencli
     export OPENCLI_NODE=${nodejs}/bin/node
